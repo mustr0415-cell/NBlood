@@ -1,0 +1,27 @@
+name: Build NBlood macOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install sdl2 flac libvorbis libvpx pkg-config
+
+      - name: Build NBlood
+        run: make -j$(sysctl -n hw.ncpu)
+
+      - name: Package artifact
+        run: |
+          mkdir -p NBlood-macOS
+          cp -R NBlood.app nblood.pk3 NBlood-macOS/ || cp nblood nblood.pk3 NBlood-macOS/
+
+      - name: Upload Mac build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NBlood-macOS
+          path: NBlood-macOS
