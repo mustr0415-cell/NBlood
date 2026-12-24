@@ -1,0 +1,32 @@
+name: Build NBlood macOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: brew install sdl2 flac libvorbis libvpx pkg-config dylibbundler
+
+      - name: Build NBlood
+        run: make nblood -j$(sysctl -n hw.ncpu)
+
+      - name: Package artifact
+        run: |
+          mkdir -p NBlood-macOS
+          if [ -d "NBlood.app" ]; then
+            dylibbundler -od -b -x NBlood.app/Contents/MacOS/nblood -d NBlood.app/Contents/libs/ -p @executable_path/../libs/
+            cp -R NBlood.app nblood.pk3 NBlood-macOS/
+          else
+            cp nblood nblood.pk3 NBlood-macOS/
+          fi
+
+      - name: Upload Mac build
+        uses: actions/upload-artifact@v4
+        with:
+          name: NBlood-macOS
+          path: NBlood-macOS
